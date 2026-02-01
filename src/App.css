@@ -1,0 +1,258 @@
+.app {
+  min-height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+.app-content {
+  position: relative;
+  z-index: 10;
+  padding: 20px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.header {
+  text-align: center;
+  padding: 40px 20px;
+  margin-bottom: 40px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.header-title-section {
+  flex: 1;
+  min-width: 300px;
+}
+
+.title {
+  font-size: 3.5rem;
+  color: #ffd700;
+  text-shadow: 
+    0 0 10px rgba(255, 215, 0, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.6),
+    0 0 30px rgba(255, 215, 0, 0.4);
+  margin-bottom: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.header-logo {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #ffd700;
+  box-shadow: 
+    0 0 15px rgba(255, 215, 0, 0.6),
+    0 4px 15px rgba(0, 0, 0, 0.3);
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+@keyframes logoGlow {
+  0%, 100% {
+    box-shadow: 
+      0 0 15px rgba(255, 215, 0, 0.6),
+      0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    box-shadow: 
+      0 0 25px rgba(255, 215, 0, 0.9),
+      0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.title i {
+  margin-right: 15px;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.2) rotate(180deg);
+    filter: brightness(1.5);
+  }
+}
+
+.subtitle {
+  font-size: 1.5rem;
+  color: #87ceeb;
+  text-shadow: 0 0 10px rgba(135, 206, 235, 0.6);
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+.search-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.search-input {
+  padding: 12px 20px;
+  font-size: 1rem;
+  border: 2px solid #ffd700;
+  border-radius: 25px;
+  background: rgba(30, 60, 114, 0.9);
+  color: #ffd700;
+  outline: none;
+  min-width: 200px;
+  flex: 1;
+  max-width: 100%;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 215, 0, 0.6);
+}
+
+.search-input:focus {
+  border-color: #ffed4e;
+  box-shadow: 
+    0 4px 15px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(255, 215, 0, 0.4);
+  background: rgba(30, 60, 114, 0.95);
+}
+
+.search-button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #1e3c72;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.search-button:hover {
+  background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%);
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.search-button i {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    padding: 16px;
+  }
+
+  .header {
+    padding: 28px 16px;
+    margin-bottom: 28px;
+  }
+
+  .title {
+    font-size: 2.2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .subtitle {
+    font-size: 1.2rem;
+  }
+
+  .header-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-title-section {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-container {
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .search-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .header-logo {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-content {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 20px 12px;
+    margin-bottom: 20px;
+  }
+
+  .title {
+    font-size: 1.75rem;
+    letter-spacing: 1px;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .search-container {
+    gap: 8px;
+  }
+
+  .search-input,
+  .search-button {
+    padding: 14px 16px;
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  .header-logo {
+    width: 44px;
+    height: 44px;
+  }
+}
+.fa-flower-tulip {
+    color: #cb126e;
+}
+.fa-flower-daffodil {
+    color: #ffea00;
+}
+
