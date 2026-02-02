@@ -27,44 +27,63 @@ const AartiList = ({ searchQuery = '' }) => {
     setIsModalOpen(true)
   }
 
-  const handleDownload = (aarti) => {
+  const handleDownload = async (aarti) => {
     // Include UTF-8 BOM so Hindi text opens correctly in many readers.
     const content = `\uFEFF${aarti.title}\n\n${aarti.content}`
-    const filename = `${aarti.title.replace(/\s+/g, '_')}.txt`
+    const safeBaseName = aarti.title
+      .trim()
+      .replace(/\s+/g, '_')
+      .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+    const filename = `${safeBaseName || 'aarti'}.txt`
 
-    // Prefer Web Share on mobile (more reliable than <a download> on iOS/Safari).
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.userAgent.includes('Mac') && 'ontouchend' in document)
+
+    const mime = 'text/plain;charset=utf-8'
+
+    // 1) On most browsers/devices, a Blob + <a download> works best (including Netlify deploys).
     try {
-      if (navigator.share) {
-        const file = new File([content], filename, { type: 'text/plain;charset=utf-8' })
-        if (navigator.canShare?.({ files: [file] })) {
-          navigator.share({ files: [file], title: aarti.title })
-          return
-        }
-        // Fallback share as text (some browsers don't support sharing files)
-        navigator.share({ title: aarti.title, text: `${aarti.title}\n\n${aarti.content}` })
-        return
-      }
+      const blob = new Blob([content], { type: mime })
+      const url = URL.createObjectURL(blob)
+
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      link.rel = 'noopener'
+      link.style.display = 'none'
+
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      // Don't revoke immediately; mobile downloads can start late.
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+
+      // iOS Safari often ignores download — it may open a preview instead.
+      // If the user expects a download, fall through to share/open below.
+      if (!isIOS) return
     } catch {
-      // If share fails/cancelled, continue to download fallback below.
+      // Continue to fallbacks below
     }
 
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
+    // 2) iOS-friendly: try Web Share with a real file (best UX on iPhone/iPad).
+    try {
+      if (navigator.share) {
+        const file = new File([content], filename, { type: mime })
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: aarti.title })
+          return
+        }
+      }
+    } catch {
+      // Continue to last-resort fallback below
+    }
 
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename
-    link.rel = 'noopener'
-
-    document.body.appendChild(link)
-
-    // Some mobile browsers need the link to exist in the DOM for a moment.
-    link.click()
-
-    document.body.removeChild(link)
-
-    // IMPORTANT: don't revoke immediately; mobile downloads can start late.
-    window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+    // 3) Last resort: open the content as a Data URL in a new tab (user can Save/Share).
+    // (More compatible than blob downloads on some mobile browsers.)
+    const dataUrl = `data:${mime},${encodeURIComponent(content)}`
+    window.open(dataUrl, '_blank', 'noopener,noreferrer')
   }
 
   return (
