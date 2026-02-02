@@ -28,16 +28,43 @@ const AartiList = ({ searchQuery = '' }) => {
   }
 
   const handleDownload = (aarti) => {
-    const content = `${aarti.title}\n\n${aarti.content}`
+    // Include UTF-8 BOM so Hindi text opens correctly in many readers.
+    const content = `\uFEFF${aarti.title}\n\n${aarti.content}`
+    const filename = `${aarti.title.replace(/\s+/g, '_')}.txt`
+
+    // Prefer Web Share on mobile (more reliable than <a download> on iOS/Safari).
+    try {
+      if (navigator.share) {
+        const file = new File([content], filename, { type: 'text/plain;charset=utf-8' })
+        if (navigator.canShare?.({ files: [file] })) {
+          navigator.share({ files: [file], title: aarti.title })
+          return
+        }
+        // Fallback share as text (some browsers don't support sharing files)
+        navigator.share({ title: aarti.title, text: `${aarti.title}\n\n${aarti.content}` })
+        return
+      }
+    } catch {
+      // If share fails/cancelled, continue to download fallback below.
+    }
+
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
+
     const link = document.createElement('a')
     link.href = url
-    link.download = `${aarti.title.replace(/\s+/g, '_')}.txt`
+    link.download = filename
+    link.rel = 'noopener'
+
     document.body.appendChild(link)
+
+    // Some mobile browsers need the link to exist in the DOM for a moment.
     link.click()
+
     document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+
+    // IMPORTANT: don't revoke immediately; mobile downloads can start late.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
   }
 
   return (
