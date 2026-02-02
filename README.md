@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Kripa Kataksha - Divine Aartis Website
 
 A beautiful React website dedicated to divine aartis and prayers, featuring a stunning blue and golden color scheme with animated falling flowers.
@@ -70,3 +71,7 @@ npm run build
 
 This project is created for devotional purposes.
 
+=======
+# Shree
+A webapp for Hindus Devotional aartis and Prayer
+>>>>>>> 4346a84195467d1a4d087b230650427a432714c3
